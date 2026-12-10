@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Private Space</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #101827;
+      color: white;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 650px;
+      width: 100%;
+      text-align: center;
+      padding: 40px 25px;
+      background: #1e293b;
+      border-radius: 20px;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin-bottom: 15px;
+    }
+
+    p {
+      color: #aebbd0;
+      line-height: 1.7;
+    }
+
+    .clock {
+      font-size: 42px;
+      margin: 30px 0;
+      font-weight: bold;
+    }
+
+    button {
+      background: #38bdf8;
+      color: #082f49;
+      border: none;
+      padding: 13px 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    footer {
+      margin-top: 35px;
+      font-size: 12px;
+      color: #8290a5;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Welcome to My Space</h1>
+
+    <p>
+      My own little corner of the internet.
+      Built for my ideas, projects and dreams.
+    </p>
+
+    <div class="clock" id="clock">00:00:00</div>
+
+    <button onclick="showMessage()">
+      Click Me
+    </button>
+
+    <footer>
+      My Personal Website · 2026
+    </footer>
+  </main>
+
+  <script>
+    function updateClock() {
+      document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString();
+    }
+
+    function showMessage() {
+      alert("Welcome back to your personal space!");
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
