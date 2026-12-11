@@ -133,6 +133,9 @@ tr:nth-child(odd){
 <div class="container">
 
 <h1>🍄 Shiitake Process Schedule Generator</h1>
+    <button onclick="back()">
+        Generate Schedule
+    </button>
 
 <div class="card">
     <label>Starting Date (しんだま + カット)</label><br><br>
@@ -151,6 +154,10 @@ tr:nth-child(odd){
 </div>
 
 <script>
+
+    function schedule() {
+      window.open('./index.html', 'noopener,noreferrer');
+    }
 
 const tasks = [
     {name:"しんだま + カット", days:0},
