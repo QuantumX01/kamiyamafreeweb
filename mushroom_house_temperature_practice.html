@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mushroom House Temperature Controller Practice</title>
+<style>
+  :root{
+    --panel:#d9d4c8; --panel2:#eee9dc; --ink:#242321; --red:#e33b32;
+    --dark:#171717; --glass:#b9b6ac; --yellow:#e7b92d;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink);
+    background:radial-gradient(circle at 50% 10%,#3b3d3c,#171918 70%);
+    min-height:100vh; padding:18px;
+  }
+  .wrap{max-width:1200px;margin:auto}
+  h1{color:#fff;text-align:center;margin:5px 0 4px;font-size:clamp(20px,4vw,34px)}
+  .sub{color:#d4d4d4;text-align:center;margin:0 0 16px}
+  .machine{
+    position:relative; background:linear-gradient(145deg,#f0ece2,#c8c2b4);
+    border:10px solid #b62d2d; border-radius:8px; padding:20px;
+    box-shadow:0 20px 55px #000b, inset 0 0 0 2px #ffffff55;
+  }
+  .top{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .dialbox,.smallbox,.clockbox,.powerbox,.displaybox{
+    background:linear-gradient(145deg,#e9e4d7,#d2ccbd);
+    border:3px solid #4c4a45;border-radius:13px;padding:10px;
+    box-shadow:inset 0 0 10px #0002;
+  }
+  .dialbox{min-width:0}
+  .dialtitle{text-align:center;font-weight:bold;font-size:19px;margin-bottom:4px}
+  .dial{
+    width:min(150px,90%);aspect-ratio:1;margin:auto;position:relative;border-radius:50%;
+    background:radial-gradient(circle,#45433f 0 43%,#272725 44% 48%,#d0c8b9 49% 52%,#625f57 53% 55%,#d8d0c1 56%);
+    border:4px solid #504e49;box-shadow:inset 0 0 15px #000,0 3px 5px #0004;
+  }
+  .dial:before{
+    content:"";position:absolute;inset:7%;border-radius:50%;
+    background:repeating-conic-gradient(from -135deg,transparent 0deg 7deg,#242321 7deg 8deg,transparent 8deg 9deg);
+    opacity:.8;
+  }
+  .numbers{position:absolute;inset:0;font-weight:bold;font-size:13px}
+  .numbers span{position:absolute;transform:translate(-50%,-50%)}
+  .n0{left:18%;top:76%}.n10{left:12%;top:43%}.n20{left:50%;top:10%}
+  .n30{left:87%;top:43%}.n40{left:81%;top:76%}
+  .needle{
+    position:absolute;left:50%;bottom:50%;width:4px;height:39%;background:#eee;
+    transform-origin:50% 100%;border-radius:5px;box-shadow:0 0 2px #000;
+  }
+  .hub{position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);
+    background:#d9d4c8;border:2px solid #333;border-radius:50%}
+  .setrow{text-align:center;margin-top:7px}
+  input[type=number]{width:70px;padding:7px;border:2px solid #777;border-radius:6px;font-size:17px;text-align:center;background:#f8f4e8}
+  .active{outline:4px solid #ef3d35;animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px #ef3d3533,0 0 20px #ef3d3599}}
+  .middle{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:12px;margin-top:12px}
+  .displaybox{min-height:260px}
+  .leds{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+  .led{text-align:center;font-weight:bold;border:2px solid #777;border-radius:6px;padding:5px;background:#eee8d9}
+  .lamp{width:17px;height:17px;border-radius:50%;background:#57100e;margin:3px auto}
+  .led.on .lamp{background:#ff3329;box-shadow:0 0 16px #ff3329;animation:blink .75s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .bigread{text-align:center;background:#20201e;color:#f3ead8;border-radius:8px;padding:12px;margin-top:10px}
+  .bigread .temp{font-size:42px;font-weight:bold}
+  .clockwrap{display:flex;justify-content:center}
+  .clock{
+    width:min(330px,90vw);aspect-ratio:1;border-radius:50%;position:relative;
+    background:radial-gradient(circle,#cfc8b9 0 62%,#282827 63% 70%,#8d887d 71% 74%,#3b3936 75%);
+    border:8px solid #3e3c38;box-shadow:inset 0 0 20px #0008,0 6px 12px #0005;
+  }
+  .clock .tick{position:absolute;left:50%;top:50%;width:3px;height:48%;background:#383633;
+    transform-origin:50% 100%}
+  .clock .hourlabel{position:absolute;left:50%;top:50%;font-weight:bold;font-size:13px}
+  .clockhand{position:absolute;left:50%;bottom:50%;width:5px;height:40%;background:#c73530;
+    transform-origin:50% 100%;border-radius:5px;box-shadow:0 0 5px #000}
+  .centerpin{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);
+    background:#c84a40;border-radius:50%;border:2px solid #ddd}
+  .clockinfo{text-align:center;margin-top:8px;font-weight:bold}
+  .bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .control{background:#d5cfc1;border:3px solid #555;border-radius:12px;padding:12px}
+  .range{width:100%}
+  .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{border:0;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;background:#333;color:#fff}
+  button:hover{filter:brightness(1.15)}
+  .primary{background:#b8322d}.gold{background:#a87d12}
+  .practice{
+    margin-top:14px;background:#111;color:#eee;border-radius:10px;padding:15px;
+    border:2px solid #555
+  }
+  .practice h2{margin:0 0 8px;font-size:20px}
+  .status{font-size:17px;line-height:1.45}
+  .good{color:#73e38a}.warn{color:#ffd56a}
+  .legend{font-size:13px;color:#555;margin-top:10px}
+  @media(max-width:800px){
+    .top{grid-template-columns:repeat(2,1fr)}
+    .middle,.bottom{grid-template-columns:1fr}
+    .machine{padding:10px;border-width:7px}
+  }
+  @media(max-width:480px){.top{grid-template-columns:1fr}.dial{width:150px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍄 Mushroom House Temperature Controller</h1>
+  <p class="sub">Practice the same kind of manual control used on the real panel.</p>
+
+  <div class="machine">
+    <div class="top" id="dials"></div>
+
+    <div class="middle">
+      <div class="displaybox">
+        <div class="dialtitle">CURRENT PERIOD</div>
+        <div class="leds" id="leds"></div>
+        <div class="bigread">
+          <div id="periodName">Morning</div>
+          <div class="temp" id="currentTarget">20°C</div>
+          <div id="currentTime">06:00</div>
+        </div>
+        <div class="legend">The red lamp blinks for the active 1–4 temperature setting.</div>
+      </div>
+
+      <div class="clockbox">
+        <div class="dialtitle">24-HOUR TIME CYCLE</div>
+        <div class="clock" id="clock">
+          <div class="clockhand" id="clockhand"></div>
+          <div class="centerpin"></div>
+        </div>
+        <div class="clockinfo">Move the time slider below to practice.</div>
+      </div>
+
+      <div class="displaybox">
+        <div class="dialtitle">HOUSE CONDITION</div>
+        <div class="bigread">
+          <div>Actual house</div>
+          <div class="temp" id="actualTemp">20.0°C</div>
+          <div id="difference">Target difference: 0.0°C</div>
+        </div>
+        <div style="margin-top:12px">
+          <label>Simulated house temperature</label>
+          <input id="actualSlider" class="range" type="range" min="0" max="40" step="0.1" value="20">
+        </div>
+        <div class="buttons">
+          <button onclick="changeActual(-1)">−1°C</button>
+          <button onclick="changeActual(1)">+1°C</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="control">
+        <strong>TIME SETTING — 24h</strong>
+        <input id="timeSlider" class="range" type="range" min="0" max="1439" value="360">
+        <div style="display:flex;justify-content:space-between">
+          <span>00:00</span><b id="timeText">06:00</b><span>24:00</span>
+        </div>
+        <div class="buttons">
+          <button onclick="stepTime(-60)">−1 hour</button>
+          <button onclick="stepTime(60)">+1 hour</button>
+          <button onclick="stepTime(-15)">−15 min</button>
+          <button onclick="stepTime(15)">+15 min</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <strong>PRACTICE MODE</strong>
+        <p style="margin:7px 0">Use the house temperature and active period to decide which setting you would use on the real machine.</p>
+        <div class="buttons">
+          <button class="primary" onclick="newScenario()">🎯 New scenario</button>
+          <button class="gold" onclick="checkScenario()">✓ Check my setting</button>
+          <button onclick="resetAll()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="practice">
+      <h2>Training monitor</h2>
+      <div class="status" id="status">
+        Set the four temperature controls, move the time, and watch which red indicator becomes active.
+        Then use <b>New scenario</b> to practice making a decision.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const periods=[
+  {name:"Morning",short:"1",default:20},
+  {name:"Afternoon",short:"2",default:22},
+  {name:"Evening",short:"3",default:19},
+  {name:"Night",short:"4",default:17}
+];
+// Four equal 6-hour zones. Change these later if the real machine uses different changeover times.
+const names=["Morning","Afternoon","Evening","Night"];
+let temps=periods.map(x=>x.default);
+let scenario=null;
+
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+function fmt(mins){
+  mins=((mins%1440)+1440)%1440;
+  return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+}
+function activeIndex(mins){
+  return Math.floor(mins/360); // 0=00-05:59, 1=06-11:59, 2=12-17:59, 3=18-23:59
+}
+function makeDials(){
+  const d=document.getElementById("dials");
+  d.innerHTML="";
+  temps.forEach((t,i)=>{
+    const box=document.createElement("div");
+    box.className="dialbox";
+    box.id="box"+i;
+    box.innerHTML=`
+      <div class="dialtitle">${i+1} — ${names[i]}</div>
+      <div class="dial">
+        <div class="numbers">
+          <span class="n0">0</span><span class="n10">10</span><span class="n20">20</span>
+          <span class="n30">30</span><span class="n40">40</span>
+        </div>
+        <div class="needle" id="needle${i}"></div><div class="hub"></div>
+      </div>
+      <div class="setrow"><input id="set${i}" type="number" min="0" max="40" step="0.5" value="${t}">
+      °C</div>`;
+    d.appendChild(box);
+    box.querySelector("input").addEventListener("input",e=>{
+      temps[i]=clamp(parseFloat(e.target.value)||0,0,40); update();
+    });
+  });
+}
+function makeLeds(){
+  const l=document.getElementById("leds");
+  l.innerHTML=names.map((n,i)=>`<div class="led" id="led${i}"><div>${i+1}</div><div class="lamp"></div><small>${n}</small></div>`).join("");
+}
+function rotateNeedle(temp){
+  // 0°C at -135°, 40°C at +135°.
+  return -135+(temp/40)*270;
+}
+function update(){
+  const mins=+document.getElementById("timeSlider").value;
+  const idx=activeIndex(mins);
+  document.getElementById("timeText").textContent=fmt(mins);
+  document.getElementById("currentTime").textContent=fmt(mins);
+  document.getElementById("periodName").textContent=names[idx];
+  document.getElementById("currentTarget").textContent=temps[idx].toFixed(1)+"°C";
+
+  for(let i=0;i<4;i++){
+    document.getElementById("box"+i).classList.toggle("active",i===idx);
+    document.getElementById("led"+i).classList.toggle("on",i===idx);
+    document.getElementById("needle"+i).style.transform=`rotate(${rotateNeedle(temps[i])}deg)`;
+  }
+  const actual=+document.getElementById("actualSlider").value;
+  document.getElementById("actualTemp").textContent=actual.toFixed(1)+"°C";
+  const diff=temps[idx]-actual;
+  document.getElementById("difference").textContent="Target difference: "+(diff>=0?"+":"")+diff.toFixed(1)+"°C";
+
+  const angle=(mins/1440)*360;
+  document.getElementById("clockhand").style.transform=`rotate(${angle}deg)`;
+
+  if(scenario) updateScenarioMessage(false);
+}
+function changeActual(delta){
+  const s=document.getElementById("actualSlider");
+  s.value=clamp(+s.value+delta,0,40); update();
+}
+function stepTime(delta){
+  const s=document.getElementById("timeSlider");
+  s.value=(+s.value+delta+1440)%1440; update();
+}
+document.getElementById("timeSlider").addEventListener("input",update);
+document.getElementById("actualSlider").addEventListener("input",update);
+
+function newScenario(){
+  const idx=Math.floor(Math.random()*4);
+  const target=temps[idx];
+  // Give the learner a realistic but imperfect house reading.
+  const offset=[-3,-2,-1,1,2,3][Math.floor(Math.random()*6)];
+  const actual=clamp(target+offset+((Math.floor(Math.random()*5)-2)*0.1),0,40);
+  document.getElementById("timeSlider").value=idx*360+Math.floor(Math.random()*360);
+  document.getElementById("actualSlider").value=actual.toFixed(1);
+  scenario={idx, actual:parseFloat(actual.toFixed(1)), target};
+  updateScenarioMessage(true);
+  update();
+}
+function updateScenarioMessage(isNew){
+  if(!scenario)return;
+  const idx=activeIndex(+document.getElementById("timeSlider").value);
+  const actual=+document.getElementById("actualSlider").value;
+  const target=temps[idx];
+  scenario.idx=idx; scenario.actual=actual; scenario.target=target;
+  document.getElementById("status").innerHTML=
+    `<span class="warn">Scenario:</span> It is <b>${fmt(+document.getElementById("timeSlider").value)}</b>
+    (${names[idx]} / control ${idx+1}) and the house is <b>${actual.toFixed(1)}°C</b>.
+    The current target on your controller is <b>${target.toFixed(1)}°C</b>.<br>
+    Think about what you would do on the real machine before pressing <b>Check my setting</b>.`;
+}
+function checkScenario(){
+  if(!scenario){document.getElementById("status").innerHTML="Press <b>New scenario</b> first.";return;}
+  const idx=activeIndex(+document.getElementById("timeSlider").value);
+  const actual=+document.getElementById("actualSlider").value;
+  const target=temps[idx];
+  const diff=target-actual;
+  let msg;
+  if(Math.abs(diff)<0.5)
+    msg=`<span class="good">Good observation.</span> The house is already very close to the target (${target.toFixed(1)}°C).`;
+  else if(diff>0)
+    msg=`<span class="good">Target is higher than the house.</span> The controller target is ${target.toFixed(1)}°C, while the house is ${actual.toFixed(1)}°C.`;
+  else
+    msg=`<span class="good">Target is lower than the house.</span> The controller target is ${target.toFixed(1)}°C, while the house is ${actual.toFixed(1)}°C.`;
+  document.getElementById("status").innerHTML=msg+
+    `<br><small>Training note: this app teaches the panel operation. Your actual mushroom-house procedure should follow your workplace's temperature instructions.</small>`;
+}
+function resetAll(){
+  temps=periods.map(x=>x.default);
+  document.getElementById("timeSlider").value=360;
+  document.getElementById("actualSlider").value=20;
+  scenario=null; makeDials(); makeLeds(); update();
+}
+makeDials(); makeLeds(); update();
+</script>
+</body>
+</html>
