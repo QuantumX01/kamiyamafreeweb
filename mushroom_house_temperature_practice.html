@@ -104,6 +104,10 @@
 <body>
 <div class="wrap">
   <h1>🍄 Mushroom House Temperature Controller</h1>
+  <button onclick="back()">
+        Home
+    </button>
+    <br>
   <p class="sub">Practice the same kind of manual control used on the real panel.</p>
 
   <div class="machine">
@@ -185,6 +189,9 @@
 </div>
 
 <script>
+  function back() {
+      window.location.href = './index.html';
+    }
 const periods=[
   {name:"Morning",short:"1",default:20},
   {name:"Afternoon",short:"2",default:22},
