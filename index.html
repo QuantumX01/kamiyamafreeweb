@@ -80,9 +80,6 @@
     <button onclick="showMessage()">
       Click Me
     </button>
-    <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="button-style">
-      Click Me
-    </a>
 
 
     <footer>
@@ -97,8 +94,8 @@
     }
 
     function showMessage() {
-      alert("Welcome back to your personal space!");
-    }
+    window.open('https://google.com', '_blank', 'noopener,noreferrer');
+  }
 
     updateClock();
     setInterval(updateClock, 1000);
